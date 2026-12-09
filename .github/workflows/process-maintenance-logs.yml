@@ -4,6 +4,10 @@ on:
   repository_dispatch:
     types: [maintenance-log-entry]
 
+# This job commits the maintenance log back to the repo, so it needs write.
+permissions:
+  contents: write
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
