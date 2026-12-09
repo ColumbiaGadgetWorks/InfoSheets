@@ -3,7 +3,8 @@ name: Deploy MkDocs to GitHub Pages
 on:
   push:
     branches:
-      - master  # Run only when PRs are merged to main
+      - master  # Deploys only from master; PRs just build
+  pull_request:
 
 permissions:
   contents: write
@@ -26,16 +27,17 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
-          pip install mkdocs
+          pip install -r requirements.txt
 
       - name: Build site
         run: mkdocs build
 
       - name: Deploy to GitHub Pages
+        if: github.event_name == 'push'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
