@@ -4,9 +4,11 @@ on:
   repository_dispatch:
     types: [maintenance-log-entry]
 
-# This job commits the maintenance log back to the repo, so it needs write.
+# This job commits the maintenance log back to master. The default-branch ruleset only lets
+# deploy keys push there, so it pushes with the deploy key PUSH_DEPLOY_KEY, which lives in the
+# push-to-default environment (usable from master only). GITHUB_TOKEN stays read-only.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -16,11 +18,12 @@ jobs:
   update-maintenance-log:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    environment: push-to-default
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ssh-key: ${{ secrets.PUSH_DEPLOY_KEY }}
 
       - name: Set up Python
         uses: actions/setup-python@v4
